@@ -378,19 +378,42 @@ impl WgpuContext {
                 anyhow::anyhow!("Failed to create browser graphics surface: {error}")
             })?;
 
-        let adapter = instance
+        let force_fallback = std::env::var("WOLIDE_CPU_RENDER").as_deref() == Ok("1")
+            || std::env::var("ZED_ALLOW_EMULATED_GPU").as_deref() == Ok("1");
+
+        let adapter = match instance
             .request_adapter(&wgpu::RequestAdapterOptions {
-                power_preference: wgpu::PowerPreference::HighPerformance,
+                power_preference: if force_fallback {
+                    wgpu::PowerPreference::LowPower
+                } else {
+                    wgpu::PowerPreference::HighPerformance
+                },
                 compatible_surface: Some(&surface),
-                force_fallback_adapter: false,
+                force_fallback_adapter: force_fallback,
                 apply_limit_buckets: false,
             })
             .await
-            .map_err(|error| {
-                anyhow::anyhow!(
+        {
+            Ok(adapter) => adapter,
+            Err(_) if !force_fallback => instance
+                .request_adapter(&wgpu::RequestAdapterOptions {
+                    power_preference: wgpu::PowerPreference::LowPower,
+                    compatible_surface: Some(&surface),
+                    force_fallback_adapter: true,
+                    apply_limit_buckets: false,
+                })
+                .await
+                .map_err(|error| {
+                    anyhow::anyhow!(
+                        "Failed to request a {preference:?} adapter (including fallback) compatible with the canvas: {error}"
+                    )
+                })?,
+            Err(error) => {
+                return Err(anyhow::anyhow!(
                     "Failed to request a {preference:?} adapter compatible with the canvas: {error}"
-                )
-            })?;
+                ));
+            }
+        };
         let adapter_info = adapter.get_info();
         let backend = match adapter_info.backend {
             wgpu::Backend::BrowserWebGpu => WgpuBackend::BrowserWebGpu,

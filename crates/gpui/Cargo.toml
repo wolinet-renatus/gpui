@@ -49,6 +49,7 @@ inspector = ["gpui_macros/inspector"]
 leak-detection = []
 # `PlatformHeadlessRenderer`, which renderer tests and benchmarks draw scenes with.
 headless-renderer = []
+cpu-rasterizer = []
 font-kit = []
 wayland = []
 x11 = []

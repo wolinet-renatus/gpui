@@ -1,10 +1,14 @@
 #![doc = include_str!("../README.md")]
 
+#[cfg(feature = "cpu-rasterizer")]
+mod cpu_renderer;
 mod cosmic_text_system;
 mod wgpu_atlas;
 mod wgpu_context;
 mod wgpu_renderer;
 
+#[cfg(feature = "cpu-rasterizer")]
+pub use cpu_renderer::{CpuAtlas, CpuRenderer, should_use_cpu_renderer};
 pub use cosmic_text_system::*;
 pub use wgpu;
 pub use wgpu_atlas::*;

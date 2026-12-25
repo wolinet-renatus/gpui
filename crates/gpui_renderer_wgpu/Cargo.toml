@@ -25,6 +25,7 @@ font-kit = ["dep:font-kit"]
 test-support = ["gpui/test-support", "headless-renderer"]
 # A renderer that draws scenes into an offscreen texture and reads them back.
 headless-renderer = ["gpui/headless-renderer"]
+cpu-rasterizer = ["gpui/cpu-rasterizer", "dep:tiny-skia", "dep:softbuffer"]
 
 [dependencies]
 gpui.workspace = true
@@ -38,6 +39,7 @@ parking_lot.workspace = true
 profiling.workspace = true
 raw-window-handle.workspace = true
 smallvec.workspace = true
+tiny-skia = { workspace = true, optional = true }
 swash.workspace = true
 unicode-bidi.workspace = true
 unicode-script.workspace = true
@@ -53,6 +55,9 @@ wgpu = { workspace = true, features = ["std", "metal", "gles", "vulkan", "wgsl",
 
 [target.'cfg(not(any(target_os = "linux", target_os = "freebsd")))'.dependencies]
 wgpu = { workspace = true, default-features = true }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+softbuffer = { workspace = true, optional = true }
 
 [target.'cfg(target_family = "wasm")'.dependencies]
 js-sys.workspace = true

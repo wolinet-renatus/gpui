@@ -29,6 +29,7 @@ bench-support = ["gpui/bench-support", "gpui_platform_macos/bench-support", "gpu
 font-kit = ["gpui_platform_macos/font-kit"]
 # `current_headless_renderer`: the platform's renderer, drawing into an offscreen texture.
 headless-renderer = ["gpui/headless-renderer", "gpui_platform_macos/headless-renderer", "gpui_platform_windows/headless-renderer", "gpui_renderer_wgpu/headless-renderer"]
+cpu-rasterizer = ["gpui/cpu-rasterizer", "gpui_renderer_wgpu/cpu-rasterizer"]
 inspector = ["gpui/inspector"]
 # The platform's real text system, in headless apps without `wayland` or `x11` and, built
 # without a `Platform`, from `current_text_system`.
